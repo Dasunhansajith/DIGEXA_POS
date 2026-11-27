@@ -174,6 +174,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         productId: item.product.id,
         quantity: item.quantity,
       })),
+      customerId: customerInfo.customerId,
       customerName: customerInfo.name.trim() || undefined,
       customerPhone: customerInfo.phone.trim() || undefined,
       paymentMethod,

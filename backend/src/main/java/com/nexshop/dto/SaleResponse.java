@@ -22,6 +22,7 @@ public class SaleResponse {
     private Long shopId;
     private Long cashierId;
     private String cashierName;
+    private Long customerId;
     private String customerName;
     private String customerPhone;
     private String status;

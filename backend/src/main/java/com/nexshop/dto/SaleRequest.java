@@ -19,6 +19,7 @@ public class SaleRequest {
     @NotEmpty(message = "Sale must contain at least one item")
     private List<@Valid SaleItemRequest> items;
 
+    private Long customerId;
     private String customerName;
     private String customerPhone;
     private String paymentMethod; // "CASH", "CARD" (default "CASH")

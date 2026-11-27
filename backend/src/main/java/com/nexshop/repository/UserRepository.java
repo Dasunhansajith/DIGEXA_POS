@@ -14,6 +14,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByEmail(String email);
 
-    List<User> findByShopId(Long shopId);
-}
+    boolean existsByEmailAndIdNot(String email, Long id);
 
+    List<User> findByShopId(Long shopId);
+
+    List<User> findByShop_IdAndRoleIgnoreCaseOrderByCreatedAtDesc(Long shopId, String role);
+
+    Optional<User> findByIdAndShop_Id(Long id, Long shopId);
+}

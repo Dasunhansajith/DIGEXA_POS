@@ -32,6 +32,30 @@ public interface SaleItemRepository extends JpaRepository<SaleItem, Long> {
             @Param("startDate") LocalDateTime startDate,
             @Param("endDate") LocalDateTime endDate
     );
+
+    @Query("SELECT i.product.id, i.productName, p.category, SUM(i.quantity), SUM(i.subtotal), p.stock " +
+           "FROM SaleItem i " +
+           "LEFT JOIN i.product p " +
+           "WHERE i.sale.shop.id = :shopId AND i.sale.status = 'COMPLETED' " +
+           "AND i.sale.createdAt >= :startDate AND i.sale.createdAt < :endDate " +
+           "GROUP BY i.product.id, i.productName, p.category, p.stock")
+    List<Object[]> getProductPerformance(
+            @Param("shopId") Long shopId,
+            @Param("startDate") LocalDateTime startDate,
+            @Param("endDate") LocalDateTime endDate
+    );
+
+    @Query("SELECT COALESCE(p.category, 'Uncategorized'), SUM(i.quantity), SUM(i.subtotal) " +
+           "FROM SaleItem i " +
+           "LEFT JOIN i.product p " +
+           "WHERE i.sale.shop.id = :shopId AND i.sale.status = 'COMPLETED' " +
+           "AND i.sale.createdAt >= :startDate AND i.sale.createdAt < :endDate " +
+           "GROUP BY COALESCE(p.category, 'Uncategorized')")
+    List<Object[]> getCategoryPerformance(
+            @Param("shopId") Long shopId,
+            @Param("startDate") LocalDateTime startDate,
+            @Param("endDate") LocalDateTime endDate
+    );
 }
 
 

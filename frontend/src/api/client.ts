@@ -23,6 +23,30 @@ import type {
   InventoryAdjustmentResponse,
   InventoryProductsFilterParams,
   InventoryAdjustmentsFilterParams,
+  CustomerRequest,
+  CustomerResponse,
+  CustomerStatsResponse,
+  CustomerFilterParams,
+  SalesReportResponse,
+  ProductReportResponse,
+  InventoryReportResponse,
+  ProfitReportResponse,
+  ReportFilterParams,
+  ProductReportFilterParams,
+  ReportExportType,
+  ShopProfileResponse,
+  UpdateShopProfileRequest,
+  ShopLogoResponse,
+  UserProfileResponse,
+  UpdateUserProfileRequest,
+  UserPhotoResponse,
+  ChangePasswordRequest,
+  StaffMemberResponse,
+  CreateStaffRequest,
+  UpdateStaffRequest,
+  UpdateStaffStatusRequest,
+  ResetStaffPasswordRequest,
+  ResetStaffPasswordResponse,
 } from './types'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8081').replace(/\/+$/, '')
@@ -63,6 +87,32 @@ export class ApiError extends Error {
   }
 }
 
+async function parseApiError(response: Response, fallbackPrefix = 'Request failed'): Promise<ApiError> {
+  let errorMessage = `${fallbackPrefix} with status ${response.status}`
+  let fieldErrors: Record<string, string> | undefined
+
+  try {
+    const errorData = await response.json()
+    if (errorData && typeof errorData === 'object') {
+      if (typeof errorData.error === 'string') {
+        errorMessage = errorData.error
+      } else if (typeof errorData.message === 'string') {
+        errorMessage = errorData.message
+      } else {
+        fieldErrors = errorData as Record<string, string>
+        const firstKey = Object.keys(fieldErrors)[0]
+        if (firstKey && typeof fieldErrors[firstKey] === 'string') {
+          errorMessage = fieldErrors[firstKey]
+        }
+      }
+    }
+  } catch {
+    // Non-JSON error body fallback
+  }
+
+  return new ApiError(errorMessage, response.status, fieldErrors)
+}
+
 /**
  * Reusable HTTP client with error handling and Authorization header injection.
  */
@@ -93,31 +143,7 @@ export async function apiRequest<T>(endpoint: string, options: RequestInit = {})
   }
 
   if (!response.ok) {
-    let errorMessage = `Request failed with status ${response.status}`
-    let fieldErrors: Record<string, string> | undefined
-
-    try {
-      const errorData = await response.json()
-      if (errorData && typeof errorData === 'object') {
-        if (typeof errorData.error === 'string') {
-          errorMessage = errorData.error
-        } else if (typeof errorData.message === 'string') {
-          errorMessage = errorData.message
-        } else {
-          // Field-level validation error map from Spring Boot MethodArgumentNotValidException:
-          // { "shopName": "Shop name is required", "email": "Invalid email format" }
-          fieldErrors = errorData as Record<string, string>
-          const firstKey = Object.keys(fieldErrors)[0]
-          if (firstKey && typeof fieldErrors[firstKey] === 'string') {
-            errorMessage = fieldErrors[firstKey]
-          }
-        }
-      }
-    } catch {
-      // Non-JSON error body fallback
-    }
-
-    throw new ApiError(errorMessage, response.status, fieldErrors)
+    throw await parseApiError(response)
   }
 
   if (response.status === 204) {
@@ -146,6 +172,7 @@ export const authApi = {
         fullName: response.fullName,
         email: response.email,
         role: response.role,
+        mustChangePassword: Boolean(response.mustChangePassword),
       })
     }
 
@@ -422,6 +449,424 @@ export const inventoryApi = {
     })
   },
 }
+
+export const customerApi = {
+  /**
+   * Search and retrieve paginated customer list for the authenticated shop.
+   */
+  async getAll(params?: CustomerFilterParams): Promise<PageResponse<CustomerResponse>> {
+    const searchParams = new URLSearchParams()
+    if (params?.page !== undefined) searchParams.append('page', params.page.toString())
+    if (params?.size !== undefined) searchParams.append('size', params.size.toString())
+    if (params?.query && params.query.trim()) searchParams.append('query', params.query.trim())
+    if (params?.sortBy) searchParams.append('sortBy', params.sortBy)
+    if (params?.sortDir) searchParams.append('sortDir', params.sortDir)
+    const qs = searchParams.toString()
+    return apiRequest<PageResponse<CustomerResponse>>(`/api/customers${qs ? `?${qs}` : ''}`, {
+      method: 'GET',
+    })
+  },
+
+  /**
+   * Retrieve single customer details by ID (tenant isolated).
+   */
+  async getById(id: number): Promise<CustomerResponse> {
+    return apiRequest<CustomerResponse>(`/api/customers/${id}`, {
+      method: 'GET',
+    })
+  },
+
+  /**
+   * Create a new customer for the authenticated shop.
+   */
+  async create(data: CustomerRequest): Promise<CustomerResponse> {
+    return apiRequest<CustomerResponse>('/api/customers', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  },
+
+  /**
+   * Update customer details.
+   */
+  async update(id: number, data: CustomerRequest): Promise<CustomerResponse> {
+    return apiRequest<CustomerResponse>(`/api/customers/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    })
+  },
+
+  /**
+   * Soft-delete customer so historical sales and receipts remain preserved.
+   */
+  async archive(id: number): Promise<void> {
+    await apiRequest<void>(`/api/customers/${id}`, {
+      method: 'DELETE',
+    })
+  },
+
+  /**
+   * Retrieve paginated purchase history for a customer.
+   */
+  async getSales(id: number, page = 0, size = 10): Promise<PageResponse<SaleResponse>> {
+    return apiRequest<PageResponse<SaleResponse>>(`/api/customers/${id}/sales?page=${page}&size=${size}`, {
+      method: 'GET',
+    })
+  },
+
+  /**
+   * Retrieve aggregated purchase stats for a customer.
+   */
+  async getStats(id: number): Promise<CustomerStatsResponse> {
+    return apiRequest<CustomerStatsResponse>(`/api/customers/${id}/stats`, {
+      method: 'GET',
+    })
+  },
+}
+
+// =============================================================================
+// Reports API (Step 54A/54B)
+// =============================================================================
+
+export const reportsApi = {
+  /**
+   * Comprehensive sales report with daily and payment breakdown (OWNER only).
+   */
+  async getSalesReport(params?: ReportFilterParams): Promise<SalesReportResponse> {
+    const searchParams = new URLSearchParams()
+    if (params?.period) searchParams.append('period', params.period)
+    if (params?.startDate) searchParams.append('startDate', params.startDate)
+    if (params?.endDate) searchParams.append('endDate', params.endDate)
+    const qs = searchParams.toString()
+    return apiRequest<SalesReportResponse>(`/api/reports/sales${qs ? `?${qs}` : ''}`, {
+      method: 'GET',
+    })
+  },
+
+  /**
+   * Product performance ranking, units sold, and category breakdown.
+   */
+  async getProductReport(params?: ProductReportFilterParams): Promise<ProductReportResponse> {
+    const searchParams = new URLSearchParams()
+    if (params?.period) searchParams.append('period', params.period)
+    if (params?.startDate) searchParams.append('startDate', params.startDate)
+    if (params?.endDate) searchParams.append('endDate', params.endDate)
+    if (params?.page !== undefined) searchParams.append('page', params.page.toString())
+    if (params?.size !== undefined) searchParams.append('size', params.size.toString())
+    if (params?.sortBy) searchParams.append('sortBy', params.sortBy)
+    if (params?.sortDir) searchParams.append('sortDir', params.sortDir)
+    const qs = searchParams.toString()
+    return apiRequest<ProductReportResponse>(`/api/reports/products${qs ? `?${qs}` : ''}`, {
+      method: 'GET',
+    })
+  },
+
+  /**
+   * Inventory stock counts, valuations, and low/out-of-stock items.
+   */
+  async getInventoryReport(): Promise<InventoryReportResponse> {
+    return apiRequest<InventoryReportResponse>('/api/reports/inventory', {
+      method: 'GET',
+    })
+  },
+
+  /**
+   * Profit report (status UNAVAILABLE - cost price schema policy).
+   */
+  async getProfitReport(params?: ReportFilterParams): Promise<ProfitReportResponse> {
+    const searchParams = new URLSearchParams()
+    if (params?.period) searchParams.append('period', params.period)
+    if (params?.startDate) searchParams.append('startDate', params.startDate)
+    if (params?.endDate) searchParams.append('endDate', params.endDate)
+    const qs = searchParams.toString()
+    return apiRequest<ProfitReportResponse>(`/api/reports/profit${qs ? `?${qs}` : ''}`, {
+      method: 'GET',
+    })
+  },
+
+  /**
+   * Authenticated CSV export with formula injection mitigation.
+   * Downloads via Blob; does not expose JWT token in URLs.
+   */
+  async exportReport(params: {
+    type: ReportExportType
+    period?: string
+    startDate?: string
+    endDate?: string
+  }): Promise<{ blob: Blob; filename: string }> {
+    const searchParams = new URLSearchParams()
+    searchParams.append('type', params.type)
+    if (params.period) searchParams.append('period', params.period)
+    if (params.startDate) searchParams.append('startDate', params.startDate)
+    if (params.endDate) searchParams.append('endDate', params.endDate)
+
+    const url = `${API_BASE_URL}/api/reports/export?${searchParams.toString()}`
+    const token = getAccessToken()
+    const headers: Record<string, string> = {}
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`
+    }
+
+    const response = await fetch(url, { headers })
+    if (!response.ok) {
+      let msg = `Export failed with status ${response.status}`
+      try {
+        const parsed = await response.json()
+        if (parsed.message) msg = parsed.message
+      } catch {
+        // fallback
+      }
+      throw new ApiError(msg, response.status)
+    }
+
+    // Safely extract filename from Content-Disposition
+    const disposition = response.headers.get('content-disposition')
+    let filename = `digexa-${params.type}-report.csv`
+    if (disposition) {
+      const match = disposition.match(/filename="?([^";]+)"?/i)
+      if (match && match[1]) {
+        filename = match[1].trim()
+      }
+    }
+
+    const blob = await response.blob()
+    return { blob, filename }
+  },
+}
+
+// =============================================================================
+// Settings & Shop Profile API (Step 56A/56B)
+// =============================================================================
+
+async function uploadMultipartFile<T>(
+  endpoint: string,
+  file: File,
+  fallbackErrorPrefix: string
+): Promise<T> {
+  const formData = new FormData()
+  formData.append('file', file)
+
+  const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`
+  const headers: Record<string, string> = {}
+  if (inMemoryAccessToken) {
+    headers['Authorization'] = `Bearer ${inMemoryAccessToken}`
+  }
+
+  let response: Response
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: formData,
+    })
+  } catch {
+    throw new ApiError(
+      `Unable to connect to POS server (${API_BASE_URL}). Please verify that the backend is running.`,
+      0
+    )
+  }
+
+  if (!response.ok) {
+    throw await parseApiError(response, fallbackErrorPrefix)
+  }
+
+  return (await response.json()) as T
+}
+
+async function fetchAuthenticatedImageBlobUrl(endpoint: string): Promise<string | null> {
+  if (!inMemoryAccessToken) return null
+
+  const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`
+  try {
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${inMemoryAccessToken}`,
+      },
+      cache: 'no-store',
+    })
+
+    if (!response.ok) {
+      return null
+    }
+
+    const blob = await response.blob()
+    if (blob.size === 0) return null
+    return window.URL.createObjectURL(blob)
+  } catch {
+    return null
+  }
+}
+
+export const shopApi = {
+  /**
+   * Retrieve the authenticated user's shop profile.
+   */
+  async getProfile(): Promise<ShopProfileResponse> {
+    return apiRequest<ShopProfileResponse>('/api/shops/profile', {
+      method: 'GET',
+    })
+  },
+
+  /**
+   * Update shop profile details (OWNER only).
+   */
+  async updateProfile(data: UpdateShopProfileRequest): Promise<ShopProfileResponse> {
+    return apiRequest<ShopProfileResponse>('/api/shops/profile', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    })
+  },
+
+  /**
+   * Upload or replace the shop logo image (PNG, JPEG, WebP <= 2 MB, OWNER only).
+   */
+  async uploadLogo(file: File): Promise<ShopLogoResponse> {
+    return uploadMultipartFile<ShopLogoResponse>('/api/shops/logo', file, 'Logo upload failed')
+  },
+
+  /**
+   * Remove the current shop logo (OWNER only).
+   */
+  async removeLogo(): Promise<ShopLogoResponse> {
+    return apiRequest<ShopLogoResponse>('/api/shops/logo', {
+      method: 'DELETE',
+    })
+  },
+
+  /**
+   * Fetch the authenticated shop's logo via Bearer auth without exposing JWT or shopId in URLs.
+   * Uses cache: 'no-store' so replaced logos refresh immediately.
+   * Returns a Blob ObjectURL on success, or null if not found / unavailable.
+   */
+  async fetchLogoBlobUrl(): Promise<string | null> {
+    return fetchAuthenticatedImageBlobUrl('/api/shops/logo')
+  },
+}
+
+// =============================================================================
+// My Profile & Account Security API (Step 56C-A/56C-B)
+// =============================================================================
+
+export const userProfileApi = {
+  /**
+   * Retrieve the authenticated user's own profile (OWNER or CASHIER).
+   */
+  async getMyProfile(): Promise<UserProfileResponse> {
+    return apiRequest<UserProfileResponse>('/api/users/me', {
+      method: 'GET',
+    })
+  },
+
+  /**
+   * Update the authenticated user's fullName and email.
+   * Returns a refreshed accessToken when email changes.
+   */
+  async updateMyProfile(data: UpdateUserProfileRequest): Promise<UserProfileResponse> {
+    return apiRequest<UserProfileResponse>('/api/users/me', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    })
+  },
+
+  /**
+   * Upload or replace the authenticated user's profile photo (PNG, JPEG, WebP <= 2 MB).
+   */
+  async uploadPhoto(file: File): Promise<UserPhotoResponse> {
+    return uploadMultipartFile<UserPhotoResponse>('/api/users/me/photo', file, 'Photo upload failed')
+  },
+
+  /**
+   * Remove the authenticated user's profile photo.
+   */
+  async removePhoto(): Promise<UserPhotoResponse> {
+    return apiRequest<UserPhotoResponse>('/api/users/me/photo', {
+      method: 'DELETE',
+    })
+  },
+
+  /**
+   * Fetch the authenticated user's photo via Bearer auth without exposing JWT in URLs.
+   * Uses cache: 'no-store' so replaced photos refresh immediately.
+   */
+  async fetchPhotoBlobUrl(): Promise<string | null> {
+    return fetchAuthenticatedImageBlobUrl('/api/users/me/photo')
+  },
+
+  /**
+   * Change the authenticated user's own password.
+   */
+  async changePassword(data: ChangePasswordRequest): Promise<{ message: string }> {
+    return apiRequest<{ message: string }>('/api/users/me/password', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    })
+  },
+}
+
+// =============================================================================
+// Staff Management API (Step 57A/57B — OWNER only)
+// =============================================================================
+
+export const staffApi = {
+  /**
+   * List CASHIER accounts belonging strictly to the authenticated OWNER's shop.
+   */
+  async getAll(): Promise<StaffMemberResponse[]> {
+    return apiRequest<StaffMemberResponse[]>('/api/staff', {
+      method: 'GET',
+    })
+  },
+
+  /**
+   * Create a new ACTIVE CASHIER account in the authenticated OWNER's shop.
+   */
+  async create(data: CreateStaffRequest): Promise<StaffMemberResponse> {
+    return apiRequest<StaffMemberResponse>('/api/staff', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  },
+
+  /**
+   * Update a same-shop CASHIER's fullName and email.
+   */
+  async update(id: number, data: UpdateStaffRequest): Promise<StaffMemberResponse> {
+    return apiRequest<StaffMemberResponse>(`/api/staff/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    })
+  },
+
+  /**
+   * Activate or deactivate a same-shop CASHIER account.
+   */
+  async updateStatus(
+    id: number,
+    data: UpdateStaffStatusRequest
+  ): Promise<StaffMemberResponse> {
+    return apiRequest<StaffMemberResponse>(`/api/staff/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    })
+  },
+
+  /**
+   * Reset a same-shop CASHIER's password and mark mustChangePassword=true.
+   */
+  async resetPassword(
+    id: number,
+    data: ResetStaffPasswordRequest
+  ): Promise<ResetStaffPasswordResponse> {
+    return apiRequest<ResetStaffPasswordResponse>(`/api/staff/${id}/password`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    })
+  },
+}
+
+
+
 
 
 

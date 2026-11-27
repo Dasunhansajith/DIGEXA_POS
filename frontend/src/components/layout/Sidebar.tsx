@@ -28,6 +28,9 @@ interface SidebarProps {
   activeItem: NavItemKey
   onNavigate: (item: NavItemKey) => void
   user: AuthUser | null
+  shopName?: string | null
+  shopLogoUrl?: string | null
+  userPhotoUrl?: string | null
   onSignOut: () => void
   isMobileOpen?: boolean
   onCloseMobile?: () => void
@@ -37,6 +40,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   activeItem,
   onNavigate,
   user,
+  shopName,
+  shopLogoUrl,
+  userPhotoUrl,
   onSignOut,
   isMobileOpen = false,
   onCloseMobile,
@@ -83,19 +89,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
       key: 'customers',
       label: 'Customers',
       icon: <Users size={18} />,
-      isAvailable: false,
+      isAvailable: true,
     },
     {
       key: 'reports',
       label: 'Reports',
       icon: <BarChart3 size={18} />,
-      isAvailable: false,
+      isAvailable: true,
     },
     {
       key: 'settings',
       label: 'Settings',
       icon: <Settings size={18} />,
-      isAvailable: false,
+      isAvailable: true,
     },
   ]
 
@@ -130,22 +136,40 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <aside className={`digexa-sidebar ${isMobileOpen ? 'digexa-sidebar--mobile-open' : ''}`}>
         {/* Brand Header */}
         <div className="digexa-sidebar__brand">
-          <BrandLogo size="md" />
-          <span className="digexa-sidebar__env-tag">POS SaaS</span>
+          <BrandLogo variant="dark" size="md" />
+          <span className="digexa-sidebar__env-tag">Cloud POS</span>
         </div>
 
         {/* Shop Badge */}
-        <div className="digexa-sidebar__shop-card">
+        <button
+          type="button"
+          className="digexa-sidebar__shop-card"
+          onClick={() => {
+            onNavigate('settings')
+            if (onCloseMobile) onCloseMobile()
+          }}
+          title="View or manage shop profile in Settings"
+        >
           <div className="digexa-sidebar__shop-icon">
-            <Store size={16} />
+            {shopLogoUrl ? (
+              <img
+                src={shopLogoUrl}
+                alt={shopName ? `${shopName} Logo` : 'Shop Logo'}
+                className="digexa-sidebar__shop-logo"
+              />
+            ) : (
+              <Store size={16} />
+            )}
           </div>
           <div className="digexa-sidebar__shop-details">
-            <span className="digexa-sidebar__shop-title">Shop #{user?.shopId ?? 1}</span>
+            <span className="digexa-sidebar__shop-title" title={shopName || undefined}>
+              {shopName || `Shop #${user?.shopId ?? 1}`}
+            </span>
             <span className="digexa-sidebar__shop-status">
-              <span className="digexa-status-dot" /> Online Sync
+              <span className="digexa-status-dot" /> Live Sync Active
             </span>
           </div>
-        </div>
+        </button>
 
         {/* Navigation List */}
         <nav className="digexa-sidebar__nav" aria-label="Main menu">
@@ -182,9 +206,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* User Footer Profile & Sign out */}
         <div className="digexa-sidebar__footer">
-          <div className="digexa-user-card">
+          <button
+            type="button"
+            className="digexa-user-card"
+            onClick={() => {
+              onNavigate('settings')
+              if (onCloseMobile) onCloseMobile()
+            }}
+            title="Open My Profile & Settings"
+          >
             <div className="digexa-user-card__avatar">
-              {getInitials(user?.fullName)}
+              {userPhotoUrl ? (
+                <img
+                  src={userPhotoUrl}
+                  alt={user?.fullName ? `${user.fullName} avatar` : 'User avatar'}
+                  className="digexa-user-avatar-img"
+                />
+              ) : (
+                getInitials(user?.fullName)
+              )}
             </div>
             <div className="digexa-user-card__info">
               <span className="digexa-user-card__name">
@@ -194,7 +234,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {user?.email || 'authenticated'}
               </span>
             </div>
-          </div>
+          </button>
 
           <button
             type="button"

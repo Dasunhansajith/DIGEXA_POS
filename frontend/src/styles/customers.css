@@ -1,0 +1,625 @@
+/* =============================================================================
+   DIGEXA / NEXSHOP Premium Customers Management Styles (Step 52B)
+   Theme: DIGEXA Emerald Green (#50c45e / #10b981), Slate (#0f172a, #64748b)
+   2026 SaaS Aesthetic: Micro-interactions, clean cards, subtle elevation
+============================================================================= */
+
+.digexa-customers-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 0;
+  max-width: 1440px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* =============================================================================
+   1. HEADER
+============================================================================= */
+.digexa-customers-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 65%, #ecfdf5 100%);
+  border: 1px solid #d1fae5;
+  border-radius: 18px;
+  padding: 1.55rem 1.85rem;
+  box-shadow: 0 8px 24px -6px rgba(16, 185, 129, 0.1), 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.digexa-customers-header__left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.digexa-customers-header__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.65rem;
+  background-color: #d1fae5;
+  color: #047857;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  width: fit-content;
+}
+
+.digexa-customers-header__title {
+  margin: 0.15rem 0 0 0;
+  font-size: 1.625rem;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.digexa-customers-header__subtitle {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.digexa-customers-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.digexa-btn-add-customer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.125rem;
+  background-color: #10b981;
+  color: #ffffff;
+  border: 1px solid #059669;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);
+  transition: all 0.15s ease;
+}
+
+.digexa-btn-add-customer:hover {
+  background-color: #059669;
+  box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3);
+  transform: translateY(-1px);
+}
+
+.digexa-btn-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  background-color: #ffffff;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.digexa-btn-refresh:hover:not(:disabled) {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.digexa-btn-refresh:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =============================================================================
+   2. SEARCH & CONTROLS BAR
+============================================================================= */
+.customers-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  flex-wrap: wrap;
+}
+
+.customers-search-box {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.5rem 0.85rem;
+  flex: 1;
+  min-width: 260px;
+  max-width: 480px;
+  transition: all 0.15s ease;
+}
+
+.customers-search-box:focus-within {
+  border-color: #10b981;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+}
+
+.customers-search-input {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 0.875rem;
+  color: #0f172a;
+  width: 100%;
+}
+
+.customers-search-input::placeholder {
+  color: #94a3b8;
+}
+
+.customers-search-clear {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 0.2rem;
+  display: flex;
+  align-items: center;
+  border-radius: 4px;
+}
+
+.customers-search-clear:hover {
+  color: #475569;
+  background-color: #e2e8f0;
+}
+
+.customers-sort-select {
+  padding: 0.5rem 0.85rem;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #334155;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.15s ease;
+}
+
+.customers-sort-select:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+}
+
+/* =============================================================================
+   3. CUSTOMERS TABLE CONTAINER
+============================================================================= */
+.customers-table-container {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.customers-table-wrapper {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.customers-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.customers-table th {
+  background-color: #f8fafc;
+  color: #64748b;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.customers-table td {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #f1f5f9;
+  color: #334155;
+  vertical-align: middle;
+}
+
+.customers-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.customers-table tbody tr:hover {
+  background-color: rgba(240, 253, 244, 0.55);
+}
+
+/* Customer Name Cell with Avatar */
+.customer-cell-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.customer-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 4px rgba(16, 185, 129, 0.15);
+}
+
+.customer-name-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.customer-name-text {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.customer-id-text {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Contact Badges */
+.customer-phone-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #334155;
+  font-weight: 500;
+  font-size: 0.8125rem;
+}
+
+.customer-email-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #64748b;
+  font-size: 0.8125rem;
+}
+
+/* Actions in Table Row */
+.customer-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: nowrap;
+}
+
+.customer-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  width: auto;
+  height: auto;
+  padding: 0.4rem 0.65rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+  border: 1px solid transparent;
+}
+
+.customer-action-btn--details {
+  background-color: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+
+.customer-action-btn--details:hover {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.customer-action-btn--edit {
+  background-color: #f1f5f9;
+  color: #334155;
+  border-color: #e2e8f0;
+}
+
+.customer-action-btn--edit:hover {
+  background-color: #e2e8f0;
+  color: #0f172a;
+}
+
+.customer-action-btn--archive {
+  background-color: #fff1f2;
+  color: #be123c;
+  border-color: #fecdd3;
+}
+
+.customer-action-btn--archive:hover {
+  background-color: #ffe4e6;
+  color: #9f1239;
+}
+
+/* =============================================================================
+   4. PAGINATION FOOTER
+============================================================================= */
+.customers-pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.customers-pagination-info {
+  font-size: 0.8125rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.customers-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.customers-page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.customers-page-btn:hover:not(:disabled) {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.customers-page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.customers-page-size-select {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  color: #334155;
+  background-color: #ffffff;
+  outline: none;
+  cursor: pointer;
+}
+
+/* =============================================================================
+   5. CUSTOMER DETAILS MODAL & KPI CARDS
+============================================================================= */
+.customer-details-modal {
+  max-width: 760px;
+  width: 95%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.customer-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.875rem;
+  margin: 1rem 0;
+}
+
+.customer-stat-card {
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.customer-stat-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.customer-stat-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+
+.customer-stat-value--emerald {
+  color: #059669;
+}
+
+/* Tab Navigation inside Details */
+.customer-details-tabs {
+  display: flex;
+  border-bottom: 1px solid #e2e8f0;
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+}
+
+.customer-details-tab {
+  padding: 0.65rem 0.25rem;
+  border-bottom: 2px solid transparent;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.customer-details-tab--active {
+  color: #059669;
+  border-bottom-color: #10b981;
+}
+
+/* Purchase History in Details */
+.customer-history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  margin-top: 0.75rem;
+}
+
+.customer-history-table th {
+  background-color: #f8fafc;
+  color: #64748b;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.customer-history-table td {
+  padding: 0.75rem 0.85rem;
+  border-bottom: 1px solid #f1f5f9;
+  color: #334155;
+}
+
+/* Receipt Badge */
+.customer-receipt-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 600;
+  font-size: 0.75rem;
+  color: #047857;
+  background-color: #ecfdf5;
+  padding: 0.2rem 0.45rem;
+  border-radius: 6px;
+  border: 1px solid #a7f3d0;
+}
+
+/* Empty State */
+.customers-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  text-align: center;
+  color: #64748b;
+}
+
+.customers-empty-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: #ecfdf5;
+  color: #10b981;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.customers-empty-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 0.5rem 0;
+}
+
+.customers-empty-subtitle {
+  font-size: 0.875rem;
+  color: #64748b;
+  max-width: 400px;
+  margin: 0 0 1.25rem 0;
+  line-height: 1.5;
+}
+
+/* Shimmer Loading */
+.customer-shimmer {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: customer-shimmer 1.5s infinite;
+  border-radius: 6px;
+  height: 16px;
+}
+
+@keyframes customer-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .digexa-customers-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .digexa-customers-header__actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .customers-controls-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .customers-search-box {
+    max-width: 100%;
+  }
+
+  .customers-pagination-bar {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+

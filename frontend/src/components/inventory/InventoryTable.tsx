@@ -299,7 +299,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                     <div className="digexa-row-actions" style={{ justifyContent: 'flex-end' }}>
                       <button
                         type="button"
-                        className="digexa-action-btn digexa-action-btn--primary"
+                        className="digexa-inv-action-btn digexa-inv-action-btn--primary"
                         onClick={() => onOpenAdjustStock(product)}
                         title="Adjust product stock quantity"
                       >
@@ -308,7 +308,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                       </button>
                       <button
                         type="button"
-                        className="digexa-action-btn"
+                        className="digexa-inv-action-btn"
                         onClick={() => onOpenChangeThreshold(product)}
                         title="Configure low-stock alert threshold"
                       >

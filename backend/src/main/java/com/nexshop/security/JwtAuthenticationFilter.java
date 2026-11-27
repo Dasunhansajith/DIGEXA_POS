@@ -91,6 +91,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
 
             User user = optionalUser.get();
+
+            // 4b. Deny deactivated/disabled accounts even when presenting an otherwise unexpired JWT
+            if (!user.isAccountActive()) {
+                log.warn("Rejected JWT for deactivated userId: {}", tokenUserId);
+                SecurityContextHolder.clearContext();
+                filterChain.doFilter(request, response);
+                return;
+            }
+
             Long userShopId = user.getShop() != null ? user.getShop().getId() : null;
 
             // 5. Verify that token's email, shopId, and role match current database user

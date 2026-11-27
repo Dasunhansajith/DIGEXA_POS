@@ -38,6 +38,12 @@ public class Sale {
     @JoinColumn(name = "cashier_id", nullable = false)
     private User cashier;
 
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
+
     @Column(name = "customer_name")
     private String customerName;
 

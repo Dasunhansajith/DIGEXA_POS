@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -44,5 +45,14 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     @Query("SELECT COUNT(p) FROM Product p WHERE p.shop.id = :shopId AND (p.stock <= 0 OR p.stock IS NULL)")
     Long countOutOfStockByShopId(@Param("shopId") Long shopId);
+
+    @Query("SELECT COALESCE(SUM(p.price * p.stock), 0.00) FROM Product p WHERE p.shop.id = :shopId")
+    BigDecimal calculateRetailValuation(@Param("shopId") Long shopId);
+
+    @Query("SELECT p FROM Product p WHERE p.shop.id = :shopId AND p.stock > 0 AND p.stock <= p.lowStockThreshold ORDER BY p.stock ASC")
+    List<Product> findLowStockProducts(@Param("shopId") Long shopId);
+
+    @Query("SELECT p FROM Product p WHERE p.shop.id = :shopId AND (p.stock <= 0 OR p.stock IS NULL) ORDER BY p.name ASC")
+    List<Product> findOutOfStockProducts(@Param("shopId") Long shopId);
 }
 

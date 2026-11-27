@@ -8,7 +8,7 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  padding: 1.5rem;
+  padding: 0;
   max-width: 1440px;
   margin: 0 auto;
   width: 100%;
@@ -22,11 +22,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
-  background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
-  border: 1px solid #dcfce7;
-  border-radius: 16px;
-  padding: 1.5rem 1.75rem;
-  box-shadow: 0 2px 8px -2px rgba(16, 185, 129, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
+  background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 65%, #ecfdf5 100%);
+  border: 1px solid #d1fae5;
+  border-radius: 18px;
+  padding: 1.6rem 1.85rem;
+  box-shadow: 0 8px 24px -6px rgba(16, 185, 129, 0.1), 0 2px 6px rgba(15, 23, 42, 0.04);
 }
 
 .digexa-analytics-hero__left {
@@ -296,22 +296,23 @@
 
 .digexa-kpi-card {
   background-color: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  padding: 1.35rem;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 18px;
+  padding: 1.4rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 1.25rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
   position: relative;
   overflow: hidden;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .digexa-kpi-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.08);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.09);
+  border-color: rgba(16, 185, 129, 0.28);
 }
 
 .digexa-kpi-card::before {
@@ -394,6 +395,7 @@
   color: #0f172a;
   letter-spacing: -0.03em;
   line-height: 1.15;
+  font-variant-numeric: tabular-nums;
 }
 
 .digexa-kpi-card__meta {

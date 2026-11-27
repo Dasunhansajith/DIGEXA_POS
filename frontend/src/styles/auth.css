@@ -21,9 +21,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 3rem;
   padding: 2rem 3rem 5rem 3rem;
-  background-color: var(--color-white);
+  background:
+    radial-gradient(at 10% 10%, rgba(16, 185, 129, 0.045) 0px, transparent 50%),
+    var(--color-white);
   min-height: 100vh;
   box-sizing: border-box;
   position: relative;
@@ -33,7 +34,8 @@
 
 .nex-auth-layout__showcase-pane {
   flex: 1 1 50%;
-  background: linear-gradient(145deg, #0b1329 0%, #0f172a 60%, #172554 100%);
+  background: radial-gradient(circle at 80% 18%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
+    linear-gradient(145deg, #080f1e 0%, #0f172a 55%, #064e3b 100%);
   color: var(--color-white);
   position: relative;
   display: flex;
@@ -619,27 +621,27 @@
 
 /* Button Variants */
 .nex-btn--primary {
-  background-color: var(--color-blue-600);
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
   color: var(--color-white);
-  box-shadow: 0 2px 4px rgba(80, 196, 94, 0.25);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
 }
 
 .nex-btn--primary:hover:not(:disabled) {
-  background-color: var(--color-blue-700);
-  box-shadow: 0 4px 10px rgba(80, 196, 94, 0.4);
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  box-shadow: 0 8px 18px rgba(16, 185, 129, 0.4);
   transform: translateY(-1px);
 }
 
 .nex-btn--navy {
-  background: linear-gradient(135deg, #50c45e 0%, #3aa84a 100%);
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
   color: var(--color-white);
-  box-shadow: 0 2px 8px rgba(80, 196, 94, 0.3);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
   border: none;
 }
 
 .nex-btn--navy:hover:not(:disabled) {
-  background: linear-gradient(135deg, #5fd46e 0%, #45b855 100%);
-  box-shadow: 0 6px 16px rgba(80, 196, 94, 0.45);
+  background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.42);
   transform: translateY(-1px);
 }
 

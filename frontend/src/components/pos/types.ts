@@ -8,6 +8,7 @@ export interface CartItem {
 export type DiscountType = 'percent' | 'fixed'
 
 export interface POSCustomerInfo {
+  customerId?: number
   name: string
   phone: string
   note?: string

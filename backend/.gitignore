@@ -31,3 +31,11 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Uploaded user files
+backend/uploads/
+uploads/
+
+# Local backup files
+README.local.backup.md
+*.bak

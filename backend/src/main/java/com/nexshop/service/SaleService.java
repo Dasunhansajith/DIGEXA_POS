@@ -2,6 +2,7 @@ package com.nexshop.service;
 
 import com.nexshop.dto.*;
 import com.nexshop.model.*;
+import com.nexshop.repository.CustomerRepository;
 import com.nexshop.repository.ProductRepository;
 import com.nexshop.repository.SaleRepository;
 import jakarta.persistence.criteria.Predicate;
@@ -36,11 +37,13 @@ public class SaleService {
 
     private final SaleRepository saleRepository;
     private final ProductRepository productRepository;
+    private final CustomerRepository customerRepository;
 
     @Autowired
-    public SaleService(SaleRepository saleRepository, ProductRepository productRepository) {
+    public SaleService(SaleRepository saleRepository, ProductRepository productRepository, CustomerRepository customerRepository) {
         this.saleRepository = saleRepository;
         this.productRepository = productRepository;
+        this.customerRepository = customerRepository;
     }
 
     /**
@@ -195,17 +198,37 @@ public class SaleService {
             changeAmount = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
         }
 
-        // 9. Generate collision-resistant unique receipt number
+        // 9. Validate optional customer association (strictly multi-tenant isolated)
+        Customer customer = null;
+        if (request.getCustomerId() != null) {
+            customer = customerRepository.findByIdAndShop_IdAndIsDeletedFalse(request.getCustomerId(), shopId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                            "Customer not found or does not belong to this shop"));
+        }
+
+        String resolvedCustomerName = request.getCustomerName() != null ? request.getCustomerName().trim() : null;
+        String resolvedCustomerPhone = request.getCustomerPhone() != null ? request.getCustomerPhone().trim() : null;
+        if (customer != null) {
+            if (resolvedCustomerName == null || resolvedCustomerName.isBlank()) {
+                resolvedCustomerName = customer.getName();
+            }
+            if (resolvedCustomerPhone == null || resolvedCustomerPhone.isBlank()) {
+                resolvedCustomerPhone = customer.getPhone();
+            }
+        }
+
+        // 10. Generate collision-resistant unique receipt number
         String receiptNumber = generateUniqueReceiptNumber();
 
-        // 10. Build and persist Sale entity
+        // 11. Build and persist Sale entity
         Sale sale = Sale.builder()
                 .receiptNumber(receiptNumber)
                 .idempotencyKey(idempotencyKey)
                 .shop(cashier.getShop())
                 .cashier(cashier)
-                .customerName(request.getCustomerName() != null ? request.getCustomerName().trim() : null)
-                .customerPhone(request.getCustomerPhone() != null ? request.getCustomerPhone().trim() : null)
+                .customer(customer)
+                .customerName(resolvedCustomerName)
+                .customerPhone(resolvedCustomerPhone)
                 .status("COMPLETED")
                 .paymentMethod(paymentMethod)
                 .subtotal(subtotal)
@@ -537,7 +560,7 @@ public class SaleService {
     /**
      * Map Sale entity to SaleResponse DTO.
      */
-    private SaleResponse mapToSaleResponse(Sale sale) {
+    public SaleResponse mapToSaleResponse(Sale sale) {
         List<SaleItemResponse> itemResponses = sale.getItems().stream()
                 .map(item -> SaleItemResponse.builder()
                         .id(item.getId())
@@ -556,6 +579,7 @@ public class SaleService {
                 .shopId(sale.getShop() != null ? sale.getShop().getId() : null)
                 .cashierId(sale.getCashier() != null ? sale.getCashier().getId() : null)
                 .cashierName(sale.getCashier() != null ? sale.getCashier().getFullName() : null)
+                .customerId(sale.getCustomer() != null ? sale.getCustomer().getId() : null)
                 .customerName(sale.getCustomerName())
                 .customerPhone(sale.getCustomerPhone())
                 .status(sale.getStatus())

@@ -16,6 +16,7 @@ public class LoginResponse {
     private String fullName;
     private String email;
     private String role;
+    private boolean mustChangePassword;
     private String message;
     private String accessToken;
     private String tokenType;

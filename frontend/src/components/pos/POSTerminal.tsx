@@ -12,6 +12,7 @@ import { POSProductCatalog } from './POSProductCatalog'
 import { POSCart } from './POSCart'
 import { RecentSalesModal } from './RecentSalesModal'
 import type { CartItem, DiscountType, POSCustomerInfo } from './types'
+import { formatLKR, roundTo2Decimals } from './types'
 import { ToastContainer, type ToastMessage, type ToastType } from '../common/Toast'
 
 export const POSTerminal: React.FC = () => {
@@ -41,15 +42,23 @@ export const POSTerminal: React.FC = () => {
   // Toast feedback notifications
   const [toasts, setToasts] = useState<ToastMessage[]>([])
 
-  const showToast = useCallback((title: string, message?: string, type: ToastType = 'info') => {
-    const newToast: ToastMessage = {
-      id: `${Date.now()}-${Math.random()}`,
-      type,
-      title,
-      message,
-    }
-    setToasts((prev) => [...prev, newToast])
-  }, [])
+  const showToast = useCallback(
+    (title: string, type: ToastType = 'info', message?: string, dedupeKey?: string) => {
+      const key = dedupeKey ?? `${type}:${title}`
+      const newToast: ToastMessage = {
+        id: `${Date.now()}-${Math.random()}`,
+        type,
+        title,
+        message,
+        dedupeKey: key,
+      }
+      setToasts((prev) => {
+        const filtered = prev.filter((t) => t.dedupeKey !== key)
+        return [...filtered.slice(-2), newToast]
+      })
+    },
+    []
+  )
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id))
@@ -65,7 +74,7 @@ export const POSTerminal: React.FC = () => {
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to load POS catalog'
       setError(msg)
-      showToast(msg, 'error')
+      showToast('Catalog load failed', 'error', msg, 'pos-catalog-error')
     } finally {
       setIsLoading(false)
     }
@@ -89,7 +98,12 @@ export const POSTerminal: React.FC = () => {
     (product: ProductResponse) => {
       // 1. Prevent adding out-of-stock items
       if (product.stock <= 0) {
-        showToast(`"${product.name}" is completely out of stock.`, 'warning')
+        showToast(
+          `"${product.name}" is out of stock`,
+          'warning',
+          undefined,
+          `stock-out-${product.id}`
+        )
         return
       }
 
@@ -103,8 +117,10 @@ export const POSTerminal: React.FC = () => {
           // 2. Prevent adding quantities exceeding available stock
           if (currentQty >= product.stock) {
             showToast(
-              `Cannot add more "${product.name}". Maximum available stock (${product.stock}) reached.`,
-              'warning'
+              `Maximum stock (${product.stock}) reached for "${product.name}"`,
+              'warning',
+              undefined,
+              `stock-limit-${product.id}`
             )
             return prevCart
           }
@@ -114,10 +130,8 @@ export const POSTerminal: React.FC = () => {
             ...updated[existingIndex],
             quantity: currentQty + 1,
           }
-          showToast(`Updated "${product.name}" quantity to ${currentQty + 1}`, 'success')
           return updated
         } else {
-          showToast(`Added "${product.name}" to cart`, 'success')
           return [...prevCart, { product, quantity: 1 }]
         }
       })
@@ -134,15 +148,16 @@ export const POSTerminal: React.FC = () => {
 
         // If target is 0 or less, remove the item
         if (targetQty <= 0) {
-          showToast(`Removed "${item.product.name}" from cart`, 'info')
           return prevCart.filter((i) => i.product.id !== productId)
         }
 
         // Clamp to available stock
         if (targetQty > item.product.stock) {
           showToast(
-            `Quantity clamped to maximum available stock (${item.product.stock}).`,
-            'warning'
+            `Quantity clamped to available stock (${item.product.stock})`,
+            'warning',
+            item.product.name,
+            `stock-limit-${productId}`
           )
           return prevCart.map((i) =>
             i.product.id === productId ? { ...i, quantity: item.product.stock } : i
@@ -158,18 +173,9 @@ export const POSTerminal: React.FC = () => {
   )
 
   // Remove single line item
-  const handleRemoveItem = useCallback(
-    (productId: number) => {
-      setCart((prev) => {
-        const item = prev.find((i) => i.product.id === productId)
-        if (item) {
-          showToast(`Removed "${item.product.name}"`, 'info')
-        }
-        return prev.filter((i) => i.product.id !== productId)
-      })
-    },
-    [showToast]
-  )
+  const handleRemoveItem = useCallback((productId: number) => {
+    setCart((prev) => prev.filter((i) => i.product.id !== productId))
+  }, [])
 
   // Clear entire cart
   const handleClearCart = useCallback(() => {
@@ -177,8 +183,7 @@ export const POSTerminal: React.FC = () => {
     setCart([])
     setDiscountValue(0)
     setCustomerInfo({ name: '', phone: '' })
-    showToast('Cart cleared', 'info')
-  }, [cart.length, showToast])
+  }, [cart.length])
 
   // Handle successful sale checkout confirmed by server
   const handleCheckoutSuccess = useCallback(
@@ -191,20 +196,34 @@ export const POSTerminal: React.FC = () => {
       // 2. Refresh inventory in real-time
       loadProducts()
 
-      // 3. Show success notification
+      // 3. Show meaningful success notification
       showToast(
-        `Sale completed successfully! Receipt: ${sale.receiptNumber}`,
-        'success'
+        'Sale completed successfully',
+        'success',
+        `Receipt: ${sale.receiptNumber}`,
+        'pos-checkout-success'
       )
     },
     [loadProducts, showToast]
   )
 
-  // Total cart units for mobile badge
+  // Total cart units and total due for mobile sticky checkout bar
   const totalCartUnits = useMemo(
     () => cart.reduce((acc, item) => acc + item.quantity, 0),
     [cart]
   )
+
+  const mobileEstimatedTotal = useMemo(() => {
+    const subtotal = roundTo2Decimals(
+      cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0)
+    )
+    const discount = roundTo2Decimals(
+      discountType === 'percent'
+        ? (subtotal * Math.min(Math.max(discountValue, 0), 100)) / 100
+        : Math.min(Math.max(discountValue, 0), subtotal)
+    )
+    return Math.max(0, roundTo2Decimals(subtotal - discount))
+  }, [cart, discountType, discountValue])
 
   return (
     <div className="pos-terminal-wrapper">
@@ -325,6 +344,28 @@ export const POSTerminal: React.FC = () => {
           />
         </div>
       </div>
+
+      {/* Mobile Sticky Cart Summary & Checkout Bar */}
+      {mobileTab === 'catalog' && (
+        <div className="pos-mobile-checkout-bar">
+          <div className="pos-mobile-checkout-bar__summary">
+            <span className="pos-mobile-checkout-bar__count">
+              {totalCartUnits} {totalCartUnits === 1 ? 'item' : 'items'} in order
+            </span>
+            <span className="pos-mobile-checkout-bar__total">
+              {formatLKR(mobileEstimatedTotal)}
+            </span>
+          </div>
+          <button
+            type="button"
+            className="pos-mobile-checkout-bar__btn"
+            onClick={() => setMobileTab('cart')}
+          >
+            <ShoppingBag size={16} />
+            <span>{totalCartUnits > 0 ? 'View Order & Pay' : 'View Order'}</span>
+          </button>
+        </div>
+      )}
 
       {/* Recent Sales & Receipts Modal */}
       <RecentSalesModal

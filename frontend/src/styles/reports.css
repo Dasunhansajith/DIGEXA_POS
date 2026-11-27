@@ -1,0 +1,923 @@
+/* =============================================================================
+   DIGEXA / NEXSHOP Premium Reports & Insights Styles (Step 54B)
+   Theme: DIGEXA Emerald Green (#50c45e / #10b981), Slate (#0f172a, #64748b)
+   2026 SaaS Aesthetic: Micro-interactions, clean cards, subtle elevation
+============================================================================= */
+
+.digexa-reports-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 0;
+  max-width: 1440px;
+  margin: 0 auto;
+  width: 100%;
+  animation: fadeInReports 0.25s ease-out;
+}
+
+@keyframes fadeInReports {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =============================================================================
+   1. HEADER
+============================================================================= */
+.digexa-reports-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 65%, #ecfdf5 100%);
+  border: 1px solid #d1fae5;
+  border-radius: 18px;
+  padding: 1.55rem 1.85rem;
+  box-shadow: 0 8px 24px -6px rgba(16, 185, 129, 0.1), 0 2px 6px rgba(15, 23, 42, 0.04);
+  flex-wrap: wrap;
+}
+
+.digexa-reports-header__left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.digexa-reports-header__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.65rem;
+  background-color: #d1fae5;
+  color: #047857;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  width: fit-content;
+}
+
+.digexa-reports-header__title {
+  margin: 0.15rem 0 0 0;
+  font-size: 1.625rem;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.digexa-reports-header__subtitle {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #64748b;
+  max-width: 640px;
+  line-height: 1.45;
+}
+
+.digexa-reports-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.digexa-reports-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  user-select: none;
+}
+
+.digexa-reports-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.digexa-reports-btn--secondary {
+  background-color: #ffffff;
+  color: #334155;
+  border-color: #e2e8f0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.digexa-reports-btn--secondary:hover:not(:disabled) {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.digexa-reports-btn--primary {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.28);
+}
+
+.digexa-reports-btn--primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  box-shadow: 0 4px 10px rgba(16, 185, 129, 0.38);
+  transform: translateY(-1px);
+}
+
+.digexa-reports-btn--primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* =============================================================================
+   2. REPORT TABS NAVIGATION
+============================================================================= */
+.digexa-reports-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 0.4rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  overflow-x: auto;
+}
+
+.digexa-reports-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.15rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #64748b;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.digexa-reports-tab-btn:hover:not(:disabled) {
+  color: #0f172a;
+  background-color: #f1f5f9;
+}
+
+.digexa-reports-tab-btn--active {
+  background: #ecfdf5 !important;
+  color: #047857 !important;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px #a7f3d0;
+}
+
+.digexa-reports-tab-btn--disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.digexa-reports-tab-tag {
+  font-size: 0.675rem;
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.digexa-reports-tab-tag--owner {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.digexa-reports-tab-tag--info {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+/* =============================================================================
+   3. DATE FILTERS BAR
+============================================================================= */
+.digexa-reports-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 0.85rem 1.25rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  flex-wrap: wrap;
+}
+
+.digexa-reports-filters__left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.digexa-reports-filters__pills {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.digexa-reports-pill-btn {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #475569;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.digexa-reports-pill-btn:hover {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.digexa-reports-pill-btn--active {
+  background-color: #10b981 !important;
+  color: #ffffff !important;
+  border-color: #10b981 !important;
+  box-shadow: 0 1px 4px rgba(16, 185, 129, 0.28);
+}
+
+.digexa-reports-custom-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #f8fafc;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.digexa-reports-custom-range input[type='date'] {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  border-radius: 6px;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.8125rem;
+  color: #1e293b;
+  outline: none;
+}
+
+.digexa-reports-custom-range input[type='date']:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.15);
+}
+
+/* =============================================================================
+   4. KPI CARDS GRID
+============================================================================= */
+.digexa-reports-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.digexa-reports-kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 1.25rem 1.4rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.digexa-reports-kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.digexa-reports-kpi-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.digexa-reports-kpi-card__title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.digexa-reports-kpi-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.digexa-reports-kpi-card__icon--emerald {
+  background-color: #ecfdf5;
+  color: #059669;
+}
+
+.digexa-reports-kpi-card__icon--blue {
+  background-color: #eff6ff;
+  color: #2563eb;
+}
+
+.digexa-reports-kpi-card__icon--purple {
+  background-color: #faf5ff;
+  color: #9333ea;
+}
+
+.digexa-reports-kpi-card__icon--amber {
+  background-color: #fffbeb;
+  color: #d97706;
+}
+
+.digexa-reports-kpi-card__icon--rose {
+  background-color: #fff1f2;
+  color: #e11d48;
+}
+
+.digexa-reports-kpi-card__value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.digexa-reports-kpi-card__subtitle {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+/* =============================================================================
+   5. CHART & BREAKDOWN CARDS
+============================================================================= */
+.digexa-reports-grid-2col {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1.25rem;
+}
+
+@media (max-width: 1024px) {
+  .digexa-reports-grid-2col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.digexa-reports-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.digexa-reports-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.digexa-reports-card__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.digexa-reports-card__desc {
+  margin: 0.2rem 0 0 0;
+  font-size: 0.8125rem;
+  color: #64748b;
+}
+
+/* Interactive Chart Styles */
+.digexa-reports-chart-metric-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 0.25rem;
+}
+
+.digexa-reports-chart-metric-btn {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #64748b;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.digexa-reports-chart-metric-btn--active {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.digexa-reports-chart-wrap {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* Payment Method & Category List Styles */
+.digexa-reports-breakdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.digexa-reports-breakdown-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.75rem;
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+  border-radius: 10px;
+}
+
+.digexa-reports-breakdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.digexa-reports-breakdown-name {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.digexa-reports-breakdown-rev {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #059669;
+}
+
+.digexa-reports-breakdown-bar-bg {
+  width: 100%;
+  height: 6px;
+  background: #e2e8f0;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.digexa-reports-breakdown-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+  border-radius: 9999px;
+  transition: width 0.35s ease-out;
+}
+
+.digexa-reports-breakdown-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+/* =============================================================================
+   6. TABLES
+============================================================================= */
+.digexa-reports-table-container {
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.digexa-reports-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.digexa-reports-table th {
+  background-color: #f8fafc;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.digexa-reports-table th.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.digexa-reports-table th.sortable:hover {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+.digexa-reports-table td {
+  padding: 0.875rem 1rem;
+  color: #334155;
+  border-bottom: 1px solid #f1f5f9;
+  white-space: nowrap;
+}
+
+.digexa-reports-table tr:last-child td {
+  border-bottom: none;
+}
+
+.digexa-reports-table tr:hover td {
+  background-color: #f8fafc;
+}
+
+.digexa-reports-table .num-cell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Status Badges */
+.digexa-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.digexa-badge--in-stock {
+  background-color: #ecfdf5;
+  color: #047857;
+}
+
+.digexa-badge--low-stock {
+  background-color: #fffbeb;
+  color: #b45309;
+}
+
+.digexa-badge--out-of-stock {
+  background-color: #fef2f2;
+  color: #b91c1c;
+}
+
+/* Pagination Bar */
+.digexa-reports-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.digexa-reports-pagination__info {
+  font-size: 0.8125rem;
+  color: #64748b;
+}
+
+.digexa-reports-pagination__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.digexa-reports-page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #475569;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.digexa-reports-page-btn:hover:not(:disabled) {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.digexa-reports-page-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =============================================================================
+   7. PROFIT REPORT INFORMATIONAL EMPTY STATE
+============================================================================= */
+.digexa-profit-unavailable-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid #fed7aa;
+  border-radius: 18px;
+  padding: 3rem 2rem;
+  max-width: 820px;
+  margin: 1.5rem auto;
+  box-shadow: 0 4px 16px -4px rgba(249, 115, 22, 0.08);
+}
+
+.digexa-profit-unavailable-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  background: #fff7ed;
+  border: 2px solid #ffedd5;
+  border-radius: 50%;
+  color: #ea580c;
+  margin-bottom: 1.25rem;
+}
+
+.digexa-profit-unavailable-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 0.5rem 0;
+}
+
+.digexa-profit-unavailable-subtitle {
+  font-size: 0.9375rem;
+  color: #64748b;
+  max-width: 580px;
+  line-height: 1.5;
+  margin: 0 0 1.5rem 0;
+}
+
+.digexa-profit-requirements-box {
+  width: 100%;
+  background: #fafaf9;
+  border: 1px solid #e7e5e4;
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  text-align: left;
+}
+
+.digexa-profit-requirements-title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #44403c;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.digexa-profit-requirements-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.digexa-profit-requirements-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.875rem;
+  color: #57534e;
+  line-height: 1.4;
+}
+
+.digexa-profit-requirements-item svg {
+  flex-shrink: 0;
+  color: #ea580c;
+  margin-top: 2px;
+}
+
+/* =============================================================================
+   8. EXPORT MODAL
+============================================================================= */
+.digexa-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: fadeInModal 0.18s ease-out;
+}
+
+@keyframes fadeInModal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.digexa-export-modal {
+  background: #ffffff;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 500px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.digexa-export-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.digexa-export-modal__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+.digexa-export-modal__close-btn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.digexa-export-modal__close-btn:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.digexa-export-modal__body {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.digexa-export-type-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 0.85rem 1rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.digexa-export-type-option:hover:not(.digexa-export-type-option--disabled) {
+  border-color: #cbd5e1;
+  background-color: #f8fafc;
+}
+
+.digexa-export-type-option--selected {
+  border-color: #10b981 !important;
+  background-color: #ecfdf5 !important;
+}
+
+.digexa-export-type-option--disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.digexa-export-type-option input[type='radio'] {
+  margin-top: 3px;
+  accent-color: #10b981;
+}
+
+.digexa-export-type-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.digexa-export-type-name {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.digexa-export-type-desc {
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.digexa-export-modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem;
+  background-color: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* =============================================================================
+   9. LOADING SKELETONS & ERROR STATES
+============================================================================= */
+.digexa-reports-skeleton {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 8px;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.digexa-reports-error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid #fee2e2;
+  border-radius: 14px;
+  padding: 2.5rem;
+  gap: 0.75rem;
+}
+
+.digexa-reports-error-icon {
+  color: #ef4444;
+  margin-bottom: 0.25rem;
+}
+
+.digexa-reports-error-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #991b1b;
+  margin: 0;
+}
+
+.digexa-reports-error-desc {
+  font-size: 0.875rem;
+  color: #64748b;
+  max-width: 460px;
+  margin: 0;
+}
+
